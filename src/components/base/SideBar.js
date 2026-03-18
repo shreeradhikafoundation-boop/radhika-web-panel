@@ -1,253 +1,316 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { 
-  FiGrid, 
-  FiUsers, 
-  FiFileText, 
-  FiBell, 
-  FiSettings, 
-  FiHelpCircle,
-  FiShield,
-  FiCreditCard,
-  FiBarChart2,
-  FiFolder,
+import {
+  FiGrid,
+  FiUsers,
   FiUser,
-  FiMail
+  FiBell,
+  FiCreditCard,
+  FiSettings,
+  FiLogOut,
 } from 'react-icons/fi';
 import { useAuth } from '@/lib/AuthProvider';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 const SideBar = ({ collapsed }) => {
   const pathname = usePathname();
   const { user } = useAuth();
 
-
-  // Navigation items
   const navItems = [
-    { 
-      icon: <FiGrid size={20} />, 
-      label: 'Dashboard', 
-      link: '/', 
-      description: 'Overview & analytics'
-    },
-    { 
-      icon: <FiUsers size={20} />, 
-      label: 'Members', 
-      link: '/members', 
-      description: 'Manage members'
-    },
-    { 
-      icon: <FiUser size={20} />, 
-      label: 'Agents', 
-      link: '/agents', 
-      description: 'Agent management'
-    },
-    { 
-      icon: <FiBell size={20} />, 
-      label: 'Yojna', 
-      link: '/yojna', 
-      description: 'Schemes & programs'
-    },
-    // { 
-    //   icon: <FiBarChart2 size={20} />, 
-    //   label: 'Reports', 
-    //   link: '/reports', 
-    //   description: 'View reports'
-    // },
-    { 
-      icon: <FiCreditCard size={20} />, 
-      label: 'Payments', 
-      link: '/transactions', 
-      description: 'Payment history'
-    },
+    { icon: FiGrid,       label: 'Dashboard', link: '/',            desc: 'Overview & analytics' },
+    { icon: FiUsers,      label: 'Members',   link: '/members',     desc: 'Manage members',      badge: null },
+    { icon: FiUser,       label: 'Agents',    link: '/agents',      desc: 'Agent management' },
+    { icon: FiBell,       label: 'Yojna',     link: '/yojna',       desc: 'Schemes & programs' },
+    { icon: FiCreditCard, label: 'Payments',  link: '/transactions', desc: 'Payment history' },
   ];
 
   const systemItems = [
-    { 
-      icon: <FiSettings size={20} />, 
-      label: 'Settings', 
-      link: '/setting', 
-      description: 'App configuration'
-    },
-    // { 
-    //   icon: <FiHelpCircle size={20} />, 
-    //   label: 'Help & Support', 
-    //   link: '/support', 
-    //   description: 'Get help'
-    // },
+    { icon: FiSettings, label: 'Settings', link: '/setting', desc: 'App configuration' },
   ];
 
-  // Improved active link detection
   const isActive = (path) => {
-    if (path === '/') {
-      return pathname === '/';
-    }
+    if (path === '/') return pathname === '/';
     return pathname.startsWith(path);
   };
 
-  // Tooltip component for collapsed state
-  const Tooltip = ({ children, label }) => (
-    <div className="relative group">
-      {children}
-      {collapsed && (
-        <div className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">
-          {label}
-          <div className="absolute right-full top-1/2 transform -translate-y-1/2 border-4 border-transparent border-r-gray-900"></div>
-        </div>
-      )}
-    </div>
-  );
+  const userInitial = user?.username
+    ? user.username.charAt(0).toUpperCase()
+    : user?.email
+    ? user.email.charAt(0).toUpperCase()
+    : 'U';
+
+  const handleLogout = async () => {
+    try { await signOut(auth); } catch {}
+  };
+
+  const NavLink = ({ item }) => {
+    const active = isActive(item.link);
+    const Icon = item.icon;
+    return (
+      <Link
+        href={item.link}
+        title={collapsed ? item.label : undefined}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: collapsed ? 0 : 12,
+          padding: collapsed ? '10px' : '10px 12px',
+          borderRadius: 10,
+          marginBottom: 2,
+          textDecoration: 'none',
+          position: 'relative',
+          justifyContent: collapsed ? 'center' : 'flex-start',
+          background: active ? 'rgba(99,102,241,0.15)' : 'transparent',
+          transition: 'background 0.18s ease',
+        }}
+        className={`sb-nav-link ${active ? 'sb-active' : ''}`}
+      >
+        {/* Active indicator bar */}
+        {active && (
+          <span style={{
+            position: 'absolute', left: 0, top: '20%',
+            height: '60%', width: 3,
+            background: '#6366f1',
+            borderRadius: '0 3px 3px 0',
+          }} />
+        )}
+
+        {/* Icon box */}
+        <span style={{
+          width: 34, height: 34, borderRadius: 9, flexShrink: 0,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          background: active ? 'rgba(99,102,241,0.22)' : 'rgba(255,255,255,0.05)',
+          color: active ? '#818cf8' : '#64748b',
+          transition: 'all 0.18s',
+        }} className="sb-icon-box">
+          <Icon size={15} />
+        </span>
+
+        {/* Label + desc */}
+        {!collapsed && (
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{
+              display: 'block', fontSize: 13.5,
+              fontWeight: active ? 600 : 500,
+              color: active ? '#e2e8f0' : '#94a3b8',
+              lineHeight: 1.3,
+              transition: 'color 0.18s',
+            }} className="sb-label">
+              {item.label}
+            </span>
+            <span style={{ display: 'block', fontSize: 11, color: active ? '#6366f1' : '#475569', marginTop: 1 }}>
+              {item.desc}
+            </span>
+          </span>
+        )}
+
+        {/* Badge */}
+        {item.badge && !collapsed && (
+          <span style={{
+            background: 'rgba(99,102,241,0.2)', color: '#818cf8',
+            fontSize: 10, fontWeight: 700,
+            padding: '2px 7px', borderRadius: 20,
+          }}>
+            {item.badge}
+          </span>
+        )}
+      </Link>
+    );
+  };
 
   return (
-    <aside 
-      className={`bg-white shadow-lg transition-all duration-300 ease-in-out flex flex-col ${
-        collapsed ? 'w-20' : 'w-80'
-      } border-r border-gray-200 z-20`}
-    >
-      {/* Logo Area */}
-      <div className="h-20 flex items-center px-6 border-b border-gray-200">
-        <div className={`flex items-center transition-all duration-300 ${collapsed ? 'justify-center w-full' : ''}`}>
-          <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl flex items-center justify-center shadow-md">
-            <FiFolder size={24} className="text-white" />
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+        .sb-wrap {
+          font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+          background: #0f172a;
+          display: flex;
+          flex-direction: column;
+          height: 100vh;
+          position: relative;
+          overflow: hidden;
+          border-right: 1px solid rgba(255,255,255,0.06);
+          transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
+          z-index: 20;
+          flex-shrink: 0;
+        }
+
+        .sb-wrap::before {
+          content: '';
+          position: absolute;
+          top: -70px; right: -70px;
+          width: 200px; height: 200px;
+          border-radius: 50%;
+          background: rgba(99,102,241,0.06);
+          pointer-events: none;
+        }
+
+        .sb-wrap::after {
+          content: '';
+          position: absolute;
+          bottom: -50px; left: -50px;
+          width: 150px; height: 150px;
+          border-radius: 50%;
+          background: rgba(99,102,241,0.04);
+          pointer-events: none;
+        }
+
+        .sb-nav-link:hover {
+          background: rgba(255,255,255,0.06) !important;
+        }
+
+        .sb-nav-link:hover .sb-icon-box {
+          background: rgba(255,255,255,0.09) !important;
+          color: #cbd5e1 !important;
+        }
+
+        .sb-nav-link:hover .sb-label {
+          color: #e2e8f0 !important;
+        }
+
+        .sb-nav-area {
+          flex: 1;
+          overflow-y: auto;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+
+        .sb-nav-area::-webkit-scrollbar { display: none; }
+
+        .sb-logout-btn {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background: none;
+          border: none;
+          cursor: pointer;
+          color: #475569;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-size: 12px;
+          padding: 6px 8px;
+          border-radius: 7px;
+          transition: color 0.18s, background 0.18s;
+          margin-top: 8px;
+          width: 100%;
+          justify-content: center;
+        }
+
+        .sb-logout-btn:hover {
+          color: #f87171;
+          background: rgba(248,113,113,0.08);
+        }
+      `}</style>
+
+      <aside
+        className="sb-wrap"
+        style={{ width: collapsed ? 72 : 260 }}
+      >
+        {/* ── Logo ── */}
+        <div style={{
+          padding: collapsed ? '18px 14px' : '18px 20px',
+          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          display: 'flex', alignItems: 'center',
+          gap: collapsed ? 0 : 12,
+          justifyContent: collapsed ? 'center' : 'flex-start',
+          minHeight: 72,
+        }}>
+          <div style={{
+            width: 40, height: 40, borderRadius: 12, flexShrink: 0,
+            background: 'linear-gradient(135deg,#6366f1,#4f46e5)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: '#fff', fontSize: 14, fontWeight: 700,
+            letterSpacing: -0.5,
+          }}>
+            RS
           </div>
           {!collapsed && (
-            <div className="ml-4">
-              <h2 className="font-bold text-xl text-gray-800">
+            <div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#f1f5f9', lineHeight: 1.2 }}>
                 Trust Manager
-              </h2>
-              <p className="text-xs text-gray-500 mt-1">Admin Panel</p>
+              </div>
+              <div style={{ fontSize: 11, color: '#475569', marginTop: 2 }}>Admin Panel</div>
             </div>
           )}
         </div>
-      </div>
 
-      {/* Navigation Menu */}
-      <nav className="flex-grow py-6 overflow-y-auto">
-        {/* Main Menu Section */}
-        <div className="mb-8">
-          <div className={`px-6 mb-4 ${collapsed ? 'hidden' : 'block'}`}>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Main Menu</p>
-          </div>
-          
-          <ul className="space-y-2 px-4">
-            {navItems.map((item, index) => {
-              const active = isActive(item.link);
-              return (
-                <li key={index}>
-                  <Tooltip label={item.label}>
-                    <Link 
-                      href={item.link}
-                      className={`flex items-center px-4 py-3 rounded-xl transition-all duration-200 ease-in-out group relative
-                        ${active 
-                          ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-600 shadow-sm' 
-                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:shadow-sm'
-                        }
-                        ${collapsed ? 'justify-center px-3' : ''}
-                      `}
-                    >
-                      <span className={`flex-shrink-0 ${active ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`}>
-                        {item.icon}
-                      </span>
-                      
-                      {!collapsed && (
-                        <div className="ml-4 flex-1 min-w-0">
-                          <span className="text-sm font-semibold block">{item.label}</span>
-                          <span className="text-xs text-gray-500 mt-0.5 block">{item.description}</span>
-                        </div>
-                      )}
-                      
-                      {active && !collapsed && (
-                        <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
-                      )}
-                    </Link>
-                  </Tooltip>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        {/* ── Navigation ── */}
+        <nav className="sb-nav-area" style={{ padding: collapsed ? '12px 10px' : '14px 12px' }}>
 
-        {/* System Section */}
-        <div>
-          <div className={`px-6 mb-4 ${collapsed ? 'hidden' : 'block'}`}>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">System</p>
-          </div>
-          
-          <ul className="space-y-2 px-4">
-            {systemItems.map((item, index) => {
-              const active = isActive(item.link);
-              return (
-                <li key={index}>
-                  <Tooltip label={item.label}>
-                    <Link 
-                      href={item.link}
-                      className={`flex items-center px-4 py-3 rounded-xl transition-all duration-200 ease-in-out group relative
-                        ${active 
-                          ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-600 shadow-sm' 
-                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:shadow-sm'
-                        }
-                        ${collapsed ? 'justify-center px-3' : ''}
-                      `}
-                    >
-                      <span className={`flex-shrink-0 ${active ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`}>
-                        {item.icon}
-                      </span>
-                      
-                      {!collapsed && (
-                        <div className="ml-4 flex-1 min-w-0">
-                          <span className="text-sm font-semibold block">{item.label}</span>
-                          <span className="text-xs text-gray-500 mt-0.5 block">{item.description}</span>
-                        </div>
-                      )}
-                      
-                      {active && !collapsed && (
-                        <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
-                      )}
-                    </Link>
-                  </Tooltip>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </nav>
+          {/* Main Menu */}
+          {!collapsed && (
+            <div style={{ fontSize: 10, fontWeight: 600, color: '#334155', letterSpacing: '1.2px', textTransform: 'uppercase', padding: '0 8px', marginBottom: 8 }}>
+              Main Menu
+            </div>
+          )}
 
-      {/* User Profile Section */}
-      <div className={`border-t border-gray-200 ${collapsed ? 'p-4' : 'p-6'}`}>
-        <div className={`flex items-center ${collapsed ? 'justify-center' : ''}`}>
-          <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center text-white shadow-md flex-shrink-0">
-            {user?.username ? (
-              <span className="font-semibold text-sm">
-                {user.username.charAt(0).toUpperCase()}
-              </span>
-            ) : (
-              <FiUser size={18} />
+          {navItems.map((item) => (
+            <NavLink key={item.link} item={item} />
+          ))}
+
+          {/* Divider */}
+          <div style={{ height: 1, background: 'rgba(255,255,255,0.05)', margin: collapsed ? '12px 4px' : '14px 8px' }} />
+
+          {/* System */}
+          {!collapsed && (
+            <div style={{ fontSize: 10, fontWeight: 600, color: '#334155', letterSpacing: '1.2px', textTransform: 'uppercase', padding: '0 8px', marginBottom: 8 }}>
+              System
+            </div>
+          )}
+
+          {systemItems.map((item) => (
+            <NavLink key={item.link} item={item} />
+          ))}
+        </nav>
+
+        {/* ── User Footer ── */}
+        <div style={{
+          padding: collapsed ? '12px 10px' : '14px 12px',
+          borderTop: '1px solid rgba(255,255,255,0.06)',
+        }}>
+          <div style={{
+            display: 'flex', alignItems: 'center',
+            gap: collapsed ? 0 : 10,
+            padding: '10px',
+            borderRadius: 11,
+            background: 'rgba(255,255,255,0.04)',
+            border: '1px solid rgba(255,255,255,0.06)',
+            justifyContent: collapsed ? 'center' : 'flex-start',
+          }}>
+            {/* Avatar */}
+            <div style={{
+              width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
+              background: 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: '#fff', fontSize: 13, fontWeight: 700,
+            }}>
+              {userInitial}
+            </div>
+
+            {!collapsed && user && (
+              <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {user.username || 'Admin'}
+                </div>
+                <div style={{ fontSize: 11, color: '#475569', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block', flexShrink: 0 }} />
+                  {user.email || 'admin@radhika.com'}
+                </div>
+              </div>
             )}
           </div>
-          
-          {!collapsed && user && (
-            <div className="ml-4 min-w-0 flex-1">
-              <p className="text-sm font-semibold text-gray-800 truncate">
-                {user.username || 'User'}
-              </p>
-              <p className="text-xs text-gray-500 truncate mt-0.5">
-                {user.email || 'admin@trustmanager.com'}
-              </p>
-              <div className="flex items-center mt-1">
-                <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                <span className="text-xs text-gray-500">Online</span>
-              </div>
-            </div>
-          )}
 
-          {collapsed && (
-            <Tooltip label={`${user?.username || 'User'} - ${user?.email || 'admin@trustmanager.com'}`}>
-              <span className="sr-only">User profile</span>
-            </Tooltip>
-          )}
+          {/* Logout */}
+          <button className="sb-logout-btn" onClick={handleLogout} title={collapsed ? 'Logout' : undefined}>
+            <FiLogOut size={14} />
+            {!collapsed && <span>Sign out</span>}
+          </button>
         </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 };
 
