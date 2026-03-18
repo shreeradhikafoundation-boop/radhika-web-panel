@@ -73,7 +73,7 @@ const AddAgent = () => {
     return await getDownloadURL(storageRef);
   };
 
-  const sendAgentCredentialsEmail = async (agentData, password) => {
+const sendAgentCredentialsEmail = async (agentData, password) => {
     try {
       const htmlContent = `
         <!DOCTYPE html>
@@ -82,31 +82,47 @@ const AddAgent = () => {
           <style>
             body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
             .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #78350f 0%, #92400e 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+            .header { background: linear-gradient(135deg, #1B1464 0%, #2a1f9e 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+            .header-title { font-size: 22px; font-weight: bold; margin: 0 0 6px 0; }
+            .header-sub { font-size: 13px; color: rgba(255,255,255,0.75); margin: 0 0 4px 0; }
+            .header-address { font-size: 12px; color: rgba(255,255,255,0.6); margin: 8px 0 0 0; line-height: 1.6; }
+            .header-phone { font-size: 13px; color: #fbbf24; margin: 6px 0 0 0; }
+            .divider-line { width: 48px; height: 2px; background: rgba(255,165,0,0.7); margin: 12px auto; border-radius: 2px; }
             .content { background: #f9fafb; padding: 30px; border: 1px solid #e5e7eb; }
-            .credentials { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #78350f; }
+            .credentials { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #1B1464; }
             .credential-row { margin: 10px 0; padding: 10px; background: #f3f4f6; border-radius: 4px; }
-            .label { font-weight: bold; color: #78350f; }
+            .label { font-weight: bold; color: #1B1464; }
             .value { color: #1f2937; margin-left: 10px; }
             .password-box { background: #fef3c7; border: 2px solid #f59e0b; padding: 15px; border-radius: 8px; margin: 15px 0; text-align: center; }
             .password { font-size: 24px; font-weight: bold; color: #92400e; letter-spacing: 2px; font-family: monospace; }
             .warning { background: #fee2e2; border-left: 4px solid #ef4444; padding: 15px; margin: 20px 0; border-radius: 4px; }
-            .footer { text-align: center; padding: 20px; color: #6b7280; font-size: 14px; }
-            .button { background: #78350f; color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+            .footer { text-align: center; padding: 20px; color: #6b7280; font-size: 13px; }
+            .footer-trust { font-weight: bold; color: #1B1464; font-size: 14px; }
+            .button { background: #1B1464; color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
           </style>
         </head>
         <body>
           <div class="container">
             <div class="header">
-              <h1>🎉 Welcome to Our Team!</h1>
-              <p>Your Agent Account Has Been Created</p>
+              <p class="header-title">श्री राधिका सेवा फाउन्डेशन</p>
+              <p class="header-sub">अहमदाबाद - गुजरात</p>
+              <div class="divider-line"></div>
+              <p class="header-address">
+                हेड ऑफिस :- C-3, रविराज अपार्टमेन्ट, वृंदावन सोसायटी के पास,<br/>
+                ओढव, अहमदाबाद - गुजरात
+              </p>
+              <p class="header-phone">📞 9408371119 / 8460878021</p>
+              <div class="divider-line"></div>
+              <h1 style="margin: 10px 0 4px 0; font-size: 20px;">🎉 Welcome to Our Team!</h1>
+              <p style="margin: 0; font-size: 14px; color: rgba(255,255,255,0.8);">Your Agent Account Has Been Created</p>
             </div>
+ 
             <div class="content">
               <h2>Hello ${agentData.displayName},</h2>
               <p>We're excited to have you on board as an agent! Your account has been successfully created and is ready to use.</p>
               
               <div class="credentials">
-                <h3 style="color: #78350f; margin-top: 0;">📋 Your Account Details</h3>
+                <h3 style="color: #1B1464; margin-top: 0;">📋 Your Account Details</h3>
                 
                 <div class="credential-row">
                   <span class="label">👤 Name:</span>
@@ -133,12 +149,12 @@ const AddAgent = () => {
                   <span class="value">${agentData.city}, ${agentData.state} - ${agentData.pinCode}</span>
                 </div>
               </div>
-
+ 
               <div class="password-box">
                 <p style="margin: 0 0 10px 0; color: #92400e; font-weight: bold;">🔐 Your Login Password:</p>
                 <div class="password">${password}</div>
               </div>
-
+ 
               <div class="warning">
                 <strong>⚠️ Important Security Notice:</strong>
                 <ul style="margin: 10px 0;">
@@ -147,54 +163,64 @@ const AddAgent = () => {
                   <li>Keep this email secure or delete it after noting down your credentials</li>
                 </ul>
               </div>
-
+ 
               <div style="text-align: center;">
                 <a href="#" class="button">
-                  Login to Your Account in Shavliya Seva App
+                  Login to Your Account
                 </a>
               </div>
-
-              <p style="margin-top: 30px;">If you have any questions or need assistance, please don't hesitate to contact our support team.</p>
+ 
+              <p style="margin-top: 30px;">If you have any questions or need assistance, please contact us at <strong>9408371119 / 8460878021</strong> or visit our office.</p>
               
-              <p>Best regards,<br><strong>श्री साँवलाजी सेवा संस्थान</strong></p>
+              <p>Best regards,<br/>
+                <strong>श्री राधिका सेवा फाउन्डेशन</strong><br/>
+                <span style="font-size: 13px; color: #6b7280;">
+                  C-3, रविराज अपार्टमेन्ट, वृंदावन सोसायटी के पास, ओढव, अहमदाबाद - गुजरात
+                </span>
+              </p>
             </div>
+ 
             <div class="footer">
-              <p>This is an automated message. Please do not reply to this email.</p>
-              <p>© ${new Date().getFullYear()} श्री साँवलाजी सेवा संस्थान. All rights reserved.</p>
+              <p class="footer-trust">श्री राधिका सेवा फाउन्डेशन</p>
+              <p style="margin: 4px 0;">📞 9408371119 / 8460878021</p>
+              <p style="margin: 4px 0;">हेड ऑफिस :- C-3, रविराज अपार्टमेन्ट, ओढव, अहमदाबाद - गुजरात</p>
+              <p style="margin: 12px 0 4px 0; color: #9ca3af; font-size: 12px;">This is an automated message. Please do not reply to this email.</p>
+              <p style="color: #9ca3af; font-size: 12px;">© ${new Date().getFullYear()} श्री राधिका सेवा फाउन्डेशन. All rights reserved.</p>
             </div>
           </div>
         </body>
         </html>
       `;
-
+ 
       const textContent = `
 Welcome to Our Team!
-
+श्री राधिका सेवा फाउन्डेशन, अहमदाबाद - गुजरात
+ 
 Hello ${agentData.displayName},
-
+ 
 Your agent account has been successfully created. Here are your account details:
-
+ 
 Name: ${agentData.displayName}
 Email: ${agentData.email}
 Phone: ${agentData.phone}
 Join Date: ${agentData.dateJoin}
 Location: ${agentData.city}, ${agentData.state} - ${agentData.pinCode}
-
+ 
 Your Login Password: ${password}
-
+ 
 IMPORTANT SECURITY NOTICE:
 - Please change your password after your first login
 - Do not share your password with anyone
 - Keep this email secure or delete it after noting down your credentials
-
-Login at: Shavliya Seva App
-
-If you have any questions, please contact our support team.
-
+ 
+If you have any questions, contact us at:
+📞 9408371119 / 8460878021
+हेड ऑफिस :- C-3, रविराज अपार्टमेन्ट, वृंदावन सोसायटी के पास, ओढव, अहमदाबाद - गुजरात
+ 
 Best regards,
-The Team
+श्री राधिका सेवा फाउन्डेशन
       `;
-
+ 
       const response = await fetch('/api/email-send', {
         method: 'POST',
         headers: {
@@ -202,23 +228,22 @@ The Team
         },
         body: JSON.stringify({
           to: agentData.email,
-          subject: '🎉 Welcome! Your Agent Account Credentials',
+          subject: '🎉 Welcome! Your Agent Account Credentials - श्री राधिका सेवा फाउन्डेशन',
           htmlContent,
           textContent,
         }),
       });
-
+ 
       if (!response.ok) {
         throw new Error('Failed to send email');
       }
-
+ 
       return true;
     } catch (error) {
       console.error('Error sending email:', error);
       throw error;
     }
   };
-
   const handleSubmit = async (values) => {
     setLoading(true);
 
